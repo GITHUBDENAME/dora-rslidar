@@ -1,0 +1,34 @@
+nodes:
+  # LiDAR input node - receives point clouds from rslidar_sdk via UDP
+  - id: lidar_input
+    path: lidar_input_node.py
+    outputs:
+      - vehicle_pointcloud
+
+  # Geometry extraction node - processes point clouds and extracts obstacles
+  - id: geometry_extraction
+    path: geometry_extraction_node.py
+    inputs:
+      vehicle_pointcloud: lidar_input/vehicle_pointcloud
+      mapping_start: control/mapping_start
+      mapping_stop: control/mapping_stop
+    outputs:
+      - obstacles
+
+  # Planning scene operator - manages world state and obstacles
+  - id: planning_scene
+    path: ../dora-control-lebai/motion_planner/planning_scene_op.py
+    inputs:
+      scene_command: control/scene_command
+      obstacles: geometry_extraction/obstacles
+    outputs:
+      - scene_update
+      - command_result
+
+  # Control node - sends mapping commands (for testing)
+  - id: control
+    operator: python
+    outputs:
+      - mapping_start
+      - mapping_stop
+      - scene_command

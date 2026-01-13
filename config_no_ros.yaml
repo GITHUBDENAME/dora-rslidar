@@ -1,0 +1,28 @@
+common:
+  msg_source: 1                                         # 1: packet message comes from online Lidar
+  send_packet_ros: false                                # Disable ROS packet output
+  send_point_cloud_ros: false                           # Disable ROS point cloud output
+  send_point_cloud_proto: true                          # Enable Protobuf-UDP output
+
+lidar:
+  - driver:
+      lidar_type: RSHELIOS         # RS-Helios 32-line LiDAR
+      msop_port: 6699              # Msop port of lidar
+      difop_port: 7788             # Difop port of lidar
+      start_angle: 0               # Start angle of point cloud
+      end_angle: 360               # End angle of point cloud
+      wait_for_difop: true
+      min_distance: 0.5            # Filter near noise (0.5m for industrial scene)
+      max_distance: 10.0           # Industrial scene typically < 10m
+      use_lidar_clock: false       # Use system clock as timestamp
+    ros:
+      ros_frame_id: rslidar        # Frame id (kept for compatibility)
+      ros_recv_packet_topic: /rslidar_packets
+      ros_send_packet_topic: /rslidar_packets
+      ros_send_point_cloud_topic: /rslidar_points
+
+proto:
+  point_cloud_send_port: 60021     # UDP port for point cloud
+  point_cloud_send_ip: 127.0.0.1   # Localhost
+  msop_send_port: 60022            # MSOP data port (optional)
+  difop_send_port: 60023           # DIFOP data port (optional)
